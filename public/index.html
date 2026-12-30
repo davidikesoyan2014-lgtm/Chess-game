@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CHESS</title>
+<style>
+:root{--accent:#287bb8;--bg:#101820;--bg-glow:#233d50;--panel:#1b2c3b;--board-light:#e8edf2;--board-dark:#557080}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,var(--bg-glow),var(--bg) 70%);color:white;font-family:Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:14px}
+button,select,input{font:inherit}button{border:0;border-radius:12px;padding:12px 16px;background:var(--accent);color:white;font-weight:bold;cursor:pointer}
+#app{width:min(100%,560px);text-align:center}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.brand{font-size:30px;font-weight:900;letter-spacing:3px}.panel{background:color-mix(in srgb,var(--accent) 18%,#172431);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);border-radius:18px;padding:14px;margin:10px 0}
+.menu button{display:block;width:100%;margin:10px 0;font-size:17px;padding:16px}.hidden{display:none!important}
+#board{width:min(92vw,500px);aspect-ratio:1 / 1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));margin:12px auto;border:5px solid #17222c;border-radius:8px;overflow:hidden;touch-action:manipulation}
+.sq{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;min-height:0;width:100%;height:100%;font-size:clamp(25px,8vw,48px);cursor:pointer;user-select:none}.light{background:var(--board-light)}.dark{background:var(--board-dark)}.sq.sel{box-shadow:inset 0 0 0 5px #f4d35e}.sq.move:after{content:"";width:24%;height:24%;border-radius:50%;background:#20a66a;position:absolute;opacity:.8}.sq.capture:after{content:"";position:absolute;inset:4px;border:4px solid #20a66a;border-radius:50%}
+.piece{filter:drop-shadow(0 2px 1px #3338);z-index:1}.status{font-size:17px;font-weight:bold;min-height:24px}.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.row button{flex:1;min-width:100px}.small{font-size:13px;color:#c5d0d9}.settings label{display:block;text-align:left;margin:12px 0}.settings input{width:100%}select{padding:9px;border-radius:9px}
+.clocks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.clock{padding:10px;border-radius:12px;background:#172431;border:2px solid transparent}.clock.active{border-color:#f4d35e}.clock strong{display:block;font-size:25px;font-variant-numeric:tabular-nums}.captured{font-size:23px;min-height:30px;letter-spacing:2px;word-break:break-word}.review-item{text-align:left;background:#172431;border-radius:10px;padding:10px;margin:8px 0}.good{color:#8ee0a9}.warn{color:#ffd27a}
+
+.tiktok-link{display:flex!important;align-items:center;justify-content:center;gap:10px;width:max-content!important;max-width:100%;margin:16px auto 4px!important;padding:10px 18px!important;border:1px solid #ffffff35;background:#111!important;color:#fff;text-decoration:none;border-radius:12px;font-size:15px;box-shadow:0 4px 14px #0004;transition:transform .15s,box-shadow .15s}
+.tiktok-link:active{transform:scale(.97)}
+.tiktok-icon{width:28px;height:28px;flex:none;overflow:visible}
+</style>
+</head>
+<body><main id="app">
+<div class="top"><div class="brand">♟ CHESS</div><button id="settingsBtn">⚙</button></div>
+<section id="menu" class="panel menu"><h2>Выбери режим</h2><label>Время на игрока: <select id="timeControl"><option value="60">1 минута</option><option value="180">3 минуты</option><option value="300" selected>5 минут</option><option value="600">10 минут</option><option value="900">15 минут</option></select></label><button data-mode="local">Два игрока</button><button data-mode="ai">Против компьютера</button><button id="openLobby">Онлайн-мультиплеер</button><p class="small">Онлайн-игра доступна только через код комнаты</p>
+<a class="tiktok-link" href="https://www.tiktok.com/@us3r_q14" target="_blank" rel="noopener noreferrer" aria-label="Открыть мой канал TikTok">
+<svg class="tiktok-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#25F4EE" d="M14.2 1.5h3.1c.2 2.8 1.8 4.5 4.7 4.9v3.2c-1.8-.1-3.4-.7-4.7-1.7v7.4a6.1 6.1 0 1 1-6.1-6.1c.4 0 .8 0 1.2.1v3.3a2.9 2.9 0 1 0 1.8 2.7V1.5z" transform="translate(-1.1 .3)"/><path fill="#FE2C55" d="M14.2 1.5h3.1c.2 2.8 1.8 4.5 4.7 4.9v3.2c-1.8-.1-3.4-.7-4.7-1.7v7.4a6.1 6.1 0 1 1-6.1-6.1c.4 0 .8 0 1.2.1v3.3a2.9 2.9 0 1 0 1.8 2.7V1.5z" transform="translate(.7 -.2)"/><path fill="#FFFFFF" d="M14.2 1.5h3.1c.2 2.8 1.8 4.5 4.7 4.9v3.2c-1.8-.1-3.4-.7-4.7-1.7v7.4a6.1 6.1 0 1 1-6.1-6.1c.4 0 .8 0 1.2.1v3.3a2.9 2.9 0 1 0 1.8 2.7V1.5z"/></svg>
+<span>Мой TikTok</span></a></section>
+<section id="lobby" class="panel hidden">
+<h3>Онлайн-лобби</h3>
+<p class="small">Создай комнату и отправь код второму игроку. В комнату могут войти только два человека.</p>
+<button id="createRoom">Создать комнату</button>
+<div style="margin:12px 0"><input id="roomCodeInput" maxlength="6" placeholder="Код комнаты" style="width:100%;padding:13px;border-radius:10px;text-align:center;text-transform:uppercase;letter-spacing:4px"></div>
+<button id="joinRoom">Войти по коду</button>
+<div id="lobbyStatus" class="small" style="margin:12px 0">Подключение к серверу...</div>
+<button id="backFromLobby">Назад</button>
+</section>
+<section id="game" class="hidden">
+<div class="panel"><div class="status" id="status">Ход белых</div><div class="small" id="turnInfo">Белые начинают</div>
+<div class="clocks"><div class="clock" id="whiteClock"><span>Белые</span><strong id="whiteTime">05:00</strong></div><div class="clock" id="blackClock"><span>Чёрные</span><strong id="blackTime">05:00</strong></div></div></div>
+<div id="board" aria-label="Шахматная доска"></div>
+<div class="panel"><div><b>Съеденные фигуры</b></div><div class="small">Белые взяли</div><div class="captured" id="whiteCaptured">—</div><div class="small">Чёрные взяли</div><div class="captured" id="blackCaptured">—</div></div>
+<div class="row"><button id="undo">↶ Отменить</button><button id="flip">⇅ Перевернуть</button><button id="restart">↻ Заново</button><button id="home">Меню</button></div>
+<section id="review" class="panel hidden"><h3>Разбор партии</h3><p class="small">Это приблизительная подсказка по материалу, шахам и центру доски, а не анализ профессионального шахматного движка.</p><div id="reviewList"></div><button id="closeReview">Закрыть разбор</button></section>
+</section>
+<section id="settings" class="panel settings hidden"><h3>Настройки</h3><label>Цвет темы <select id="theme"><option value="#287bb8">Синий</option><option value="#238b57">Зелёный</option><option value="#81b64c">Салатовый (chess.com)</option><option value="#8054ad">Фиолетовый</option><option value="#bd4545">Красный</option><option value="#d17a32">Оранжевый</option><option value="#25a6a0">Бирюзовый</option><option value="#d5b936">Жёлтый</option></select></label><label>Свой HEX-цвет <input id="hex" value="#287bb8" maxlength="7"></label><label><input id="highlights" type="checkbox" checked> Подсвечивать возможные ходы</label><button id="apply">Применить</button><button id="closeSettings">Закрыть</button></section>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let chess,mode='local',selected=null,legal=[],flipped=false,showHints=true;
+let initialSeconds=300,whiteSeconds=300,blackSeconds=300,clockTimer=null,lastTick=0,clockRunning=false,finished=false;
+let socket=null,roomCode=null,myColor=null,onlineReady=false;
+const glyph={wp:'♙',wn:'♘',wb:'♗',wr:'♖',wq:'♕',wk:'♔',bp:'♟',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚'};
+const value={p:1,n:3,b:3,r:5,q:9,k:0};
+function fmt(t){t=Math.max(0,Math.ceil(t));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function stopClock(){if(clockTimer)clearInterval(clockTimer);clockTimer=null;clockRunning=false}
+function startClock(){stopClock();if(mode==='online')return;if(finished||!chess||chess.game_over())return;clockRunning=true;lastTick=Date.now();clockTimer=setInterval(tickClock,100);updateClocks()}
+function tickClock(){if(!clockRunning||finished)return;let now=Date.now(),elapsed=(now-lastTick)/1000;lastTick=now;if(chess.turn()==='w')whiteSeconds-=elapsed;else blackSeconds-=elapsed;if(whiteSeconds<=0||blackSeconds<=0){whiteSeconds=Math.max(0,whiteSeconds);blackSeconds=Math.max(0,blackSeconds);finished=true;stopClock();updateClocks();$('status').textContent=whiteSeconds<=0?'Время белых вышло. Победили чёрные':'Время чёрных вышло. Победили белые';showReview();return}updateClocks()}
+function updateClocks(){$('whiteTime').textContent=fmt(whiteSeconds);$('blackTime').textContent=fmt(blackSeconds);$('whiteClock').classList.toggle('active',!!chess&&!finished&&chess.turn()==='w');$('blackClock').classList.toggle('active',!!chess&&!finished&&chess.turn()==='b')}
+function start(m){if(!window.Chess){alert('Не удалось загрузить шахматные правила. Проверь интернет и обнови страницу.');return}mode=m;chess=new Chess();selected=null;legal=[];flipped=false;finished=false;initialSeconds=Number($('timeControl').value)||300;whiteSeconds=blackSeconds=initialSeconds;$('menu').classList.add('hidden');$('settings').classList.add('hidden');$('review').classList.add('hidden');$('game').classList.remove('hidden');draw();startClock()}
+function draw(){const b=$('board');b.innerHTML='';let files=flipped?['h','g','f','e','d','c','b','a']:['a','b','c','d','e','f','g','h'];let ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];for(let r of ranks)for(let f of files){let sq=f+r,el=document.createElement('div');el.className='sq '+(((files.indexOf(f)+r)%2===0)?'light':'dark');if(sq===selected)el.classList.add('sel');if(showHints&&legal.some(x=>x.to===sq))el.classList.add(chess.get(sq)?'capture':'move');let p=chess.get(sq);if(p){let span=document.createElement('span');span.className='piece';span.textContent=glyph[p.color+p.type];span.style.color=p.color==='w'?'#fff':'#17191d';span.style.webkitTextStroke=p.color==='w'?'1px #333':'0';el.append(span)}el.onclick=()=>tap(sq);b.append(el)}updateStatus();updateCaptured();updateClocks()}
+function tap(sq){if(finished||(mode==='ai'&&chess.turn()==='b'))return;
+if(mode==='online'&&(!onlineReady||chess.turn()!==myColor))return;
+let p=chess.get(sq);if(selected){
+if(mode==='online'){socket.emit('makeMove',{code:roomCode,from:selected,to:sq,promotion:'q'});selected=null;legal=[];draw();return}
+let move=chess.move({from:selected,to:sq,promotion:'q'});if(move){selected=null;legal=[];afterMove();return}}if(p&&p.color===chess.turn()){selected=sq;legal=chess.moves({square:sq,verbose:true});}else{selected=null;legal=[]}draw()}
+function afterMove(){draw();if(chess.game_over()){finished=true;stopClock();updateStatus();showReview();return}if(mode==='ai'&&chess.turn()==='b')setTimeout(()=>{if(!finished)aiMove()},300)}
+function updateStatus(){let s=chess.turn()==='w'?'Ход белых':'Ход чёрных';if(chess.in_checkmate())s='Мат! Победили '+(chess.turn()==='w'?'чёрные':'белые');else if(chess.in_draw())s='Ничья';else if(chess.in_check())s+=' · Шах!';$('status').textContent=s;$('turnInfo').textContent='Ходов: '+chess.history().length}
+function updateCaptured(){let w=[],b=[];for(const m of chess.history({verbose:true})){if(m.captured){let side=m.color==='w'?'w':'b';(m.color==='w'?w:b).push(glyph[side+m.captured])}}$('whiteCaptured').textContent=w.join(' ')||'—';$('blackCaptured').textContent=b.join(' ')||'—'}
+function aiMove(){if(finished||chess.game_over())return;let moves=chess.moves({verbose:true});let scored=moves.map(m=>({m,score:moveScore(chess,m)}));scored.sort((a,b)=>b.score-a.score);chess.move(scored[0].m);afterMove()}
+function moveScore(position,m){let score=(m.captured?(value[m.captured]||0)*100:0);let copy=new Chess(position.fen());copy.move({from:m.from,to:m.to,promotion:m.promotion||'q'});if(copy.in_checkmate())score+=10000;else if(copy.in_check())score+=45;let file=m.to.charCodeAt(0)-97,rank=Number(m.to[1]);let center=(3.5-Math.abs(3.5-file))+(3.5-Math.abs(3.5-(rank-1)));score+=center*2;if(m.piece==='p'&&((m.color==='w'&&rank===7)||(m.color==='b'&&rank===2)))score+=20;if(m.flags&&m.flags.includes('k')||m.flags&&m.flags.includes('q'))score+=25;return score}
+function showReview(){if(!chess)return;const hist=chess.history({verbose:true});let replay=new Chess(),items=[];for(let i=0;i<hist.length;i++){let actual=hist[i],opts=replay.moves({verbose:true}).map(m=>({m,score:moveScore(replay,m)})).sort((a,b)=>b.score-a.score);let actualScore=moveScore(replay,actual);let best=opts.find(x=>x.m.from!==actual.from||x.m.to!==actual.to||x.m.promotion!==actual.promotion);if(best&&best.score>=actualScore+25){items.push({n:i+1,color:actual.color==='w'?'Белые':'Чёрные',played:actual.from+'–'+actual.to,best:best.m.from+'–'+best.m.to,delta:Math.round(best.score-actualScore)})}replay.move({from:actual.from,to:actual.to,promotion:actual.promotion||'q'})}
+let box=$('reviewList');box.innerHTML='';if(!items.length){box.innerHTML='<p class="good">По простой оценке явных более выгодных альтернатив не найдено.</p>'}else{for(let it of items){let div=document.createElement('div');div.className='review-item';div.innerHTML='<b>Ход '+it.n+' · '+it.color+'</b><br>Сыграно: '+it.played+'<br><span class="good">Возможная альтернатива: '+it.best+'</span>';box.append(div)}}$('review').classList.remove('hidden')}
+
+function setLobbyStatus(t){$('lobbyStatus').textContent=t}
+function connectSocket(){
+ if(socket&&socket.connected)return;
+ if(typeof io==='undefined'){setLobbyStatus('Не удалось загрузить сетевой модуль. Открой игру через серверную ссылку.');return}
+ socket=io();
+ socket.on('connect',()=>setLobbyStatus('Сервер подключён. Можно создать комнату или ввести код.'));
+ socket.on('connect_error',()=>setLobbyStatus('Нет соединения с сервером. Попробуй обновить страницу.'));
+ socket.on('roomCreated',data=>{roomCode=data.code;myColor='w';onlineReady=false;setLobbyStatus('Комната создана. Код: '+roomCode+'. Отправь его сопернику. Ждём второго игрока...')});
+ socket.on('roomJoined',data=>{roomCode=data.code;myColor=data.color;onlineReady=!!data.started;setLobbyStatus('Ты в комнате '+roomCode+'. Ты играешь '+(myColor==='w'?'белыми':'чёрными')+'.');if(data.pgn)loadOnlinePosition(data.pgn);if(data.started)enterOnlineGame()});
+ socket.on('opponentJoined',data=>{onlineReady=true;setLobbyStatus('Соперник подключился! Игра начинается.');enterOnlineGame()});
+ socket.on('gameState',data=>{if(data.pgn)loadOnlinePosition(data.pgn);onlineReady=true;if(!$('game').classList.contains('hidden')){draw();if(chess.game_over()){finished=true;stopClock();showReview()}}});
+ socket.on('roomError',data=>setLobbyStatus(data.message||'Не удалось выполнить действие.'));
+ socket.on('opponentDisconnected',()=>{onlineReady=false;setLobbyStatus('Соперник отключился. Комната пока ожидает его возвращения.')});
+}
+function enterOnlineGame(){
+ mode='online';if(!chess)chess=new Chess();selected=null;legal=[];flipped=myColor==='b';finished=false;
+ whiteSeconds=blackSeconds=initialSeconds;onlineReady=true;
+ $('menu').classList.add('hidden');$('lobby').classList.add('hidden');$('settings').classList.add('hidden');$('review').classList.add('hidden');$('game').classList.remove('hidden');
+ draw();$('turnInfo').textContent='Комната '+roomCode+' · Ты играешь '+(myColor==='w'?'белыми':'чёрными');
+}
+function loadOnlinePosition(pgn){if(!chess)chess=new Chess();chess.reset();if(pgn)chess.load_pgn(pgn);selected=null;legal=[];draw()}
+$('openLobby').onclick=()=>{$('menu').classList.add('hidden');$('lobby').classList.remove('hidden');connectSocket()};
+$('backFromLobby').onclick=()=>{$('lobby').classList.add('hidden');$('menu').classList.remove('hidden')};
+$('createRoom').onclick=()=>{connectSocket();if(!socket||!socket.connected){setLobbyStatus('Сначала дождись подключения к серверу.');return}initialSeconds=Number($('timeControl').value)||300;socket.emit('createRoom',{seconds:initialSeconds})};
+$('joinRoom').onclick=()=>{connectSocket();let code=$('roomCodeInput').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){setLobbyStatus('Введи шестизначный код комнаты.');return}if(!socket||!socket.connected){setLobbyStatus('Сначала дождись подключения к серверу.');return}socket.emit('joinRoom',{code})};
+
+document.querySelectorAll('[data-mode]').forEach(x=>x.onclick=()=>start(x.dataset.mode));
+$('settingsBtn').onclick=()=>$('settings').classList.toggle('hidden');$('closeSettings').onclick=()=>$('settings').classList.add('hidden');
+function applyTheme(c){if(!/^#[0-9a-fA-F]{6}$/.test(c))return false;const root=document.documentElement;const n=parseInt(c.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;const mix=(v,t,a)=>Math.round(v*(1-a)+t*a);const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('');root.style.setProperty('--accent',c);root.style.setProperty('--bg',hex(mix(r,5,.88),mix(g,9,.88),mix(b,15,.88)));root.style.setProperty('--bg-glow',hex(mix(r,255,.55),mix(g,255,.55),mix(b,255,.55)));root.style.setProperty('--panel',hex(mix(r,18,.72),mix(g,25,.72),mix(b,34,.72)));root.style.setProperty('--board-light',hex(mix(r,255,.76),mix(g,255,.76),mix(b,255,.76)));root.style.setProperty('--board-dark',hex(mix(r,15,.35),mix(g,23,.35),mix(b,31,.35)));$('hex').value=c;return true}
+$('apply').onclick=()=>{if(!applyTheme($('hex').value.trim()))alert('Введи цвет в формате #RRGGBB')};$('theme').onchange=e=>{$('hex').value=e.target.value;applyTheme(e.target.value)};applyTheme('#287bb8');$('highlights').onchange=e=>{showHints=e.target.checked;if(chess)draw()};
+$('undo').onclick=()=>{if(mode==='online'){alert('В онлайн-режиме отмена хода отключена.');return}if(!chess||finished)return;chess.undo();if(mode==='ai'&&chess.history().length)chess.undo();selected=null;legal=[];draw()};
+$('flip').onclick=()=>{flipped=!flipped;draw()};
+$('restart').onclick=()=>{if(mode==='online'){alert('В онлайн-режиме перезапуск выполняется только после выхода из комнаты.');return}if(!chess)return;chess.reset();selected=null;legal=[];finished=false;whiteSeconds=blackSeconds=initialSeconds;$('review').classList.add('hidden');draw();startClock()};
+$('home').onclick=()=>{stopClock();finished=true;onlineReady=false;roomCode=null;myColor=null;$('game').classList.add('hidden');$('menu').classList.remove('hidden')};
+$('closeReview').onclick=()=>$('review').classList.add('hidden');
+</script></body></html>
